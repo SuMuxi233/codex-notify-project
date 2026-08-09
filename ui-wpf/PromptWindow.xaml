@@ -1,0 +1,35 @@
+<Window x:Class="CodexNotify.Settings.PromptWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+         FontFamily="{StaticResource AppFont}"
+         Icon="Assets/CodexNotifyIcon.ico"
+         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+         ShowInTaskbar="False" ShowActivated="True" SizeToContent="WidthAndHeight" WindowStartupLocation="CenterOwner"
+         SourceInitialized="Window_SourceInitialized" Loaded="Window_Loaded" Activated="Window_Activated" Deactivated="Window_Deactivated" SizeChanged="Window_SizeChanged" Closing="Window_Closing">
+    <Grid>
+        <Grid x:Name="PromptGlassBackdrop" IsHitTestVisible="False" ClipToBounds="True">
+            <Border Background="{StaticResource GlassAmbientBrush}" CornerRadius="16" />
+            <Border Background="{StaticResource GlassSheenBrush}" CornerRadius="16" />
+            <Border BorderBrush="{StaticResource GlassHighlightBrush}" BorderThickness="1" CornerRadius="16" />
+        </Grid>
+        <Border x:Name="PromptSurface"
+                Background="{StaticResource GlassPanelBrush}" BorderBrush="{StaticResource GlassPanelBorderBrush}"
+                BorderThickness="1" CornerRadius="16" Padding="24" Effect="{StaticResource CardShadow}"
+                Opacity="0" RenderTransformOrigin="0.5,0.5" CacheMode="{StaticResource ModalSurfaceCache}">
+            <Border.RenderTransform>
+                <ScaleTransform ScaleX="0.96" ScaleY="0.96" />
+            </Border.RenderTransform>
+            <StackPanel Width="360">
+                <TextBlock x:Name="TitleText" FontSize="17" FontWeight="SemiBold" />
+                <TextBlock x:Name="MessageText" Foreground="{StaticResource TextBrush}" Opacity="0.72" FontSize="13" TextWrapping="Wrap" LineHeight="20" Margin="0,10,0,20" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button x:Name="CancelButton" Content="取消" Style="{StaticResource QuietButtonStyle}" Click="CancelButton_Click" />
+                    <Button x:Name="SecondaryButton" Content="否" Style="{StaticResource SecondaryButtonStyle}" Click="SecondaryButton_Click" />
+                    <Button x:Name="PrimaryButton" Content="是" Style="{StaticResource PrimaryButtonStyle}" Click="PrimaryButton_Click" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+        <Border x:Name="InactiveMaterialOverlay" Background="{StaticResource InactiveMaterialOverlayBrush}"
+                CornerRadius="16" IsHitTestVisible="False" Opacity="0" />
+    </Grid>
+</Window>

@@ -1,0 +1,19 @@
+{
+  "name": "codex-sentence-feedback",
+  "version": "0.1.1",
+  "description": "Experimental Codex Stop hook that captures cleaned assistant prose and sentence boundaries for read-aloud feedback.",
+  "author": {
+    "name": "Local developer"
+  },
+  "license": "MIT",
+  "keywords": ["Codex", "read aloud", "sentence boundary", "accessibility"],
+  "interface": {
+    "displayName": "Codex Sentence Feedback",
+    "shortDescription": "Probe sentence-aware read-aloud feedback in Codex.",
+    "longDescription": "Captures the latest assistant message at Stop, removes non-spoken Markdown, writes a local sentence map, and reports the hook result in Codex. This is a host-capability probe; it does not claim direct access to Codex's rendered reply DOM.",
+    "developerName": "Local developer",
+    "category": "Productivity",
+    "capabilities": [],
+    "defaultPrompt": "Run the sentence feedback host capability probe."
+  }
+}

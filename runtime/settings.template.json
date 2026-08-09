@@ -1,0 +1,63 @@
+{
+  "settingsSchemaVersion": 2,
+  "uiLanguage": "auto",
+  "enabled": true,
+  "forwardToNativeHelper": true,
+  "nativeHelper": "",
+  "sound": true,
+  "soundMode": "always",
+  "soundEvents": [
+    "needs-input",
+    "failed",
+    "cancelled",
+    "partial",
+    "completed"
+  ],
+  "speech": true,
+  "speechInterruptHotkey": "Ctrl+Alt+S",
+  "speechEvents": [
+    "needs-input",
+    "failed",
+    "cancelled",
+    "partial",
+    "completed"
+  ],
+  "speechReadResponse": true,
+  "speechResponseEvents": [
+    "needs-input",
+    "failed",
+    "cancelled",
+    "partial",
+    "completed"
+  ],
+  "speechMaxCharacters": 0,
+  "speechChunkCharacters": 600,
+  "speechTtsTimeoutSeconds": 30,
+  "speechTtsRetryCount": 1,
+  "speechTtsRetryDelayMilliseconds": 1000,
+  "speechWorkerIdleSeconds": 2,
+  "speechEngine": "edge",
+  "speechVoice": "",
+  "edgeTtsVoice": "zh-CN-XiaoxiaoNeural",
+  "edgeTtsPython": "",
+  "edgeTtsPlayer": "",
+  "edgeTtsRate": "+0%",
+  "edgeTtsVolume": "+0%",
+  "edgeTtsPitch": "+0Hz",
+  "speechRate": 0,
+  "speechVolume": 100,
+  "eventSwitches": {
+    "needs-input": true,
+    "failed": true,
+    "cancelled": true,
+    "partial": true,
+    "completed": true
+  },
+  "needsInputKinds": {
+    "question": true,
+    "approval": true,
+    "permissions": true,
+    "login": true,
+    "captcha": true
+  }
+}

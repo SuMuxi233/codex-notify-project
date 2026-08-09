@@ -1,0 +1,20 @@
+{
+  "name": "codex-notify-project",
+  "interface": {
+    "displayName": "Codex Notify Project"
+  },
+  "plugins": [
+    {
+      "name": "codex-sentence-feedback",
+      "source": {
+        "source": "local",
+        "path": "./plugins/codex-sentence-feedback"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

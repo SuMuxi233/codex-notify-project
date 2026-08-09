@@ -1,0 +1,18 @@
+{
+  "description": "Experimental sentence-feedback capability probe for Windows Codex.",
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "pwsh -NoLogo -NoProfile -ExecutionPolicy Bypass -File \"$PLUGIN_ROOT/scripts/sentence-feedback-hook.ps1\"",
+            "commandWindows": "pwsh -NoLogo -NoProfile -ExecutionPolicy Bypass -Command \"& { $root = [Environment]::GetEnvironmentVariable('PLUGIN_ROOT'); & (Join-Path $root 'scripts\\sentence-feedback-hook.ps1') }\"",
+            "timeout": 5,
+            "statusMessage": "Checking sentence feedback"
+          }
+        ]
+      }
+    ]
+  }
+}
