@@ -1,5 +1,7 @@
 # Codex 通知与在线朗读项目
 
+[简体中文](README.md) | [English](README.en.md)
+
 这是 Windows 上 Codex 通知、在线神经语音朗读和朗读打断功能的正式项目。
 
 ## 当前能力
@@ -10,18 +12,33 @@
 - 提供 WPF 图形设置界面，支持中英文切换、左右分栏、事件矩阵和短时过渡动效。
 - WPF 基础页显示实时朗读状态、当前片段和片段进度，并可直接打断朗读。
 - WPF 每次设置操作调用隐藏的 PowerShell 7 broker；不会弹出额外控制台窗口。
-- 完整回复按段落和句子分成最多 600 字符的朗读片段。
+- 完整回复按段落和句子分成朗读片段，默认每片最多 600 字符，可在设置中调整。
 - Edge TTS 播放当前片段时预取下一片，减少片段之间的网络等待。
 - 声音、状态播报、回复朗读可按五类事件分别控制。
 - 新任务自动取消旧任务。
-- Edge TTS 每个片段最多等待 30 秒，失败后重试一次。
+- Edge TTS 默认每个片段最多等待 30 秒，失败后重试一次；超时和重试次数可配置。
 - 朗读前清理 Markdown 加粗、斜体、删除线、链接、列表标记和代码块。
 - Ctrl+Alt+S 默认立即停止朗读；可在 WPF 基础页或 PowerShell 回退菜单中修改或禁用。
 - Ctrl+Alt+Shift+S 退出快捷键监听器。
 
 ## 安装
 
-需要 Windows、PowerShell 7、.NET 10 Desktop Runtime、Python 和 `edge-tts`。播放优先使用 FFmpeg `ffplay`，未安装时自动回退到随项目部署的 Windows WPF `MediaPlayer`；设置窗口使用透明的 WPF 自绘玻璃背景（中性渐变、环境层、边缘高光和半透明面板）；Windows App SDK 1.8 不附着到 WPF 根窗口，避免外部 Desktop Acrylic 合成层覆盖界面内容。项目不会自动下载 Python 包；缺少依赖时，安装脚本和图形界面会显示说明。
+完整的 WPF 安装需要 Windows、PowerShell 7 和 .NET 10 Desktop Runtime。Edge 在线语音默认启用，只有选择 Edge 引擎或运行在线语音测试时才需要 Python 和 `edge-tts`；选择系统语音时不需要这两项。播放优先使用 FFmpeg `ffplay`，未安装时自动回退到随项目部署的 Windows WPF `MediaPlayer`。设置窗口使用透明的 WPF 自绘玻璃背景（中性渐变、环境层、边缘高光和半透明面板）；Windows App SDK 1.8 不附着到 WPF 根窗口，避免外部 Desktop Acrylic 合成层覆盖界面内容。项目不会自动下载 Python 包；缺少依赖时，安装脚本和图形界面会显示说明。
+
+## 快速开始
+
+```powershell
+git clone https://github.com/SuMuxi233/codex-notify-project.git
+Set-Location .\codex-notify-project
+```
+
+如果使用 Edge 在线语音，请使用项目将要发现或配置的 Python 安装依赖：
+
+```powershell
+python -m pip install edge-tts
+```
+
+如果系统使用 `py` 启动器，可以将上面的 `python` 替换为 `py`。
 
 先发布 WPF 设置界面，再安装运行时：
 
@@ -42,6 +59,23 @@ pwsh -File .\uninstall-notifications.ps1
 ```
 
 卸载只删除项目管理的运行时文件，保留用户设置和备份。
+
+## 注册 Codex notify
+
+安装脚本不会覆盖你的 `%USERPROFILE%\.codex\config.toml`，因为其中可能已经包含 Codex 原生通知转发或其他用户自定义链路。首次安装后，请确认现有 `notify` 配置同时满足以下条件：
+
+- 事件包含 `turn-ended`；
+- 命令链最终调用 PowerShell 7 执行 `%USERPROFILE%\.codex\notify\codex-notify.ps1`；
+- 原有的 native notification 转发仍由你的现有配置或项目设置保留。
+
+可以先用下面的命令做字符串级检查；它不会修改配置：
+
+```powershell
+$config = Join-Path $env:USERPROFILE '.codex\config.toml'
+Select-String -Path $config -Pattern 'turn-ended|codex-notify\.ps1'
+```
+
+`deploy-notify.ps1` 部署前也会检查 `config.toml` 是否仍指向 `turn-ended` 和 `codex-notify.ps1`。不同 Codex 版本的 `notify` TOML 结构可能不同，请保留本机现有的包装器和参数链，不要直接覆盖整个配置文件。
 
 ## 项目源码和部署
 
@@ -99,7 +133,7 @@ pwsh -File .\tests\codex-sentence-feedback-hook.ps1
 
 ## 公开仓库安全边界
 
-仓库只提交 `settings.template.json`，不提交用户的 `settings.json`、备份、临时音频、PID 文件、`speech-state.json` 或本机绝对路径。运行时会自动发现 Python、ffplay/系统音频回退和 Codex native helper；native helper 缺失时只跳过原生转发，不阻断通知或朗读。
+仓库只提交 `runtime/settings.template.json`，不提交用户的 `settings.json`、备份、临时音频、PID 文件、`speech-state.json` 或本机绝对路径。运行时会自动发现 Python、ffplay/系统音频回退和 Codex native helper；native helper 缺失时只跳过原生转发，不阻断通知或朗读。
 
 ## 当前限制
 
