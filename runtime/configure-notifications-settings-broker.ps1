@@ -35,7 +35,7 @@ $voiceOptions = @(
 $knownProperties = @(
     'settingsSchemaVersion', 'uiLanguage', 'enabled', 'forwardToNativeHelper', 'nativeHelper',
     'sound', 'soundMode', 'soundEvents', 'speech', 'speechInterruptHotkey', 'speechEvents', 'speechReadResponse',
-    'speechResponseEvents', 'speechMaxCharacters', 'speechChunkCharacters',
+    'speechResponseEvents', 'subagentChannels', 'speechMaxCharacters', 'speechChunkCharacters',
     'speechTtsTimeoutSeconds', 'speechTtsRetryCount', 'speechTtsRetryDelayMilliseconds',
     'speechWorkerIdleSeconds', 'speechEngine', 'speechVoice', 'edgeTtsVoice', 'edgeTtsPython',
     'edgeTtsPlayer', 'edgeTtsRate', 'edgeTtsVolume', 'edgeTtsPitch', 'speechRate', 'speechVolume',
@@ -80,6 +80,9 @@ function New-DefaultSettings {
         speechEvents = @($eventNames)
         speechReadResponse = $true
         speechResponseEvents = @($eventNames)
+        subagentChannels = [ordered]@{
+            sound = $false; statusSpeech = $false; responseSpeech = $false
+        }
         speechMaxCharacters = 0
         speechChunkCharacters = 600
         speechTtsTimeoutSeconds = 30
@@ -126,6 +129,8 @@ function Get-SettingsDraft {
             Merge-Map -Target $draft.eventSwitches -Source $property.Value
         } elseif ($property.Name -eq 'needsInputKinds') {
             Merge-Map -Target $draft.needsInputKinds -Source $property.Value
+        } elseif ($property.Name -eq 'subagentChannels') {
+            Merge-Map -Target $draft.subagentChannels -Source $property.Value
         } else {
             Set-PropertyValue -Object $draft -Name $property.Name -Value $property.Value
         }
@@ -395,6 +400,8 @@ function Merge-KnownSettings {
             Merge-Map -Target $Target.eventSwitches -Source $property.Value
         } elseif ($name -eq 'needsInputKinds') {
             Merge-Map -Target $Target.needsInputKinds -Source $property.Value
+        } elseif ($name -eq 'subagentChannels') {
+            Merge-Map -Target $Target.subagentChannels -Source $property.Value
         } else {
             Set-PropertyValue -Object $Target -Name $name -Value $property.Value
         }
@@ -495,7 +502,7 @@ try {
             }
             $target = if (Test-Path -LiteralPath $settingsPath -PathType Leaf) { Get-SettingsObject } else { New-DefaultSettings }
             $targetDefaults = New-DefaultSettings
-            foreach ($mapName in @('eventSwitches', 'needsInputKinds')) {
+            foreach ($mapName in @('eventSwitches', 'needsInputKinds', 'subagentChannels')) {
                 if (-not $target.PSObject.Properties[$mapName] -or $null -eq $target.$mapName) {
                     Set-PropertyValue -Object $target -Name $mapName -Value $targetDefaults.$mapName
                 }

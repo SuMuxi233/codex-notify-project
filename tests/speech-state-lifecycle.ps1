@@ -67,6 +67,7 @@ try {
     $payload = [ordered]@{
         type = 'turn-ended'
         cwd = 'speech-state-lifecycle'
+        thread_source = 'user'
         'last-assistant-message' = ('这是一段用于测试朗读反馈打断和清理的短文本。' * 3)
     } | ConvertTo-Json -Compress
     $pwshPath = Join-Path $PSHOME 'pwsh.exe'

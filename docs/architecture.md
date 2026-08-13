@@ -30,7 +30,9 @@ GitHub checkout
 
 The installer does not edit config.toml. The user keeps control of the Codex notify registration.
 
-The notification adapter keeps the original single JSON argument interface. It forwards the native notification in a best-effort background process, plays the optional local sound, submits the latest speech task, and returns without waiting for TTS or ffplay.
+The notification adapter keeps the original single JSON argument interface. It forwards the native notification in a best-effort background process, evaluates local sound and speech independently, submits the latest speech task, and returns without waiting for TTS or ffplay. A notification failure never blocks the Codex task.
+
+Codex may emit the legacy `agent-turn-complete` notify event for spawned subagents as well as the top-level user thread. The adapter classifies the source from an explicit payload marker when available; for the current legacy payload it uses `thread-id` to locate local session metadata and checks `thread_source`. Confirmed subagent events still go to the native helper, but their local sound, status speech, and response speech are each gated by `subagentChannels.sound`, `subagentChannels.statusSpeech`, and `subagentChannels.responseSpeech`. All three defaults are false. If the source cannot be confirmed as either `user` or `subagent`, the adapter keeps the native helper path but strictly suppresses all three local audio channels.
 
 The optional `plugins/codex-sentence-feedback` spike is outside the production notification path. It listens to Codex `Stop`, receives `last_assistant_message`, creates a cleaned sentence map, writes the latest probe state under the plugin's `PLUGIN_DATA`, and returns a non-blocking `systemMessage`. The hook has no contract for accessing the rendered Codex reply DOM; production inline highlighting must not depend on this probe.
 
@@ -72,7 +74,7 @@ For Edge TTS, the worker generates the first chunk before playback, then starts 
 
 The worker publishes a small atomic `speech-state.json` protocol with the latest task, lifecycle state, chunk index/count, and current chunk text. The WPF settings surface reads this file directly at a low polling rate and routes interruption through the hidden settings broker. Current chunk text is written only while generating or playing; completion, failure, and manual interruption clear it. This is a chunk-level feedback surface, not a claim that the Codex reply DOM is available for inline highlighting.
 
-Sound, status speech, and response speech are independent event channels. A task may contain only a status, only a response, or both.
+Sound, status speech, and response speech are independent event channels. A task may contain only a status, only a response, or both. Confirmed subagent status speech uses the explicit `子 agent` wording, and subagent response speech reuses the main response cleanup, maximum-length, and chunking policy.
 
 The settings window edits a settings draft. Save or close validates ranges, preserves unknown fields, detects an external file change, creates a timestamped backup, and atomically writes the active settings. A settings schema version supports additive migration. The active settings file is user-local and is not a repository artifact.
 

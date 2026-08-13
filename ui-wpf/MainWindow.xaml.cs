@@ -52,6 +52,7 @@ public partial class MainWindow : Window
         _store = store;
         DataContext = _viewModel;
         foreach (var row in _viewModel.EventRows) row.PropertyChanged += CollectionItemChanged;
+        _viewModel.SubagentRow.PropertyChanged += CollectionItemChanged;
         foreach (var row in _viewModel.NeedsRows) row.PropertyChanged += CollectionItemChanged;
         foreach (var row in _viewModel.PathRows) row.PropertyChanged += CollectionItemChanged;
         ConfigureOptionControls();
@@ -180,6 +181,7 @@ public partial class MainWindow : Window
         VoiceCombo.SelectedValue = _viewModel.SelectedVoice;
 
         foreach (var row in _viewModel.EventRows) row.DisplayName = Localization.Event(row.Name, _language);
+        _viewModel.SubagentRow.DisplayName = Localization.Event(_viewModel.SubagentRow.Name, _language);
         foreach (var row in _viewModel.NeedsRows) row.DisplayName = Localization.Kind(row.Name, _language);
         foreach (var row in _viewModel.PathRows)
         {

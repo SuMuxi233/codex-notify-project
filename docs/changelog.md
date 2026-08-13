@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-08-11
+
+- Added independent `subagentChannels` controls for confirmed subagent local sound, status speech, and response speech; native helper forwarding remains unchanged, and unknown session sources are strictly silent locally.
+
 ## 2026-08-09
 
 - Added a configurable reading interrupt hotkey on the WPF Basic page and PowerShell fallback menu, with schema-2 migration, conflict rejection, transactional listener restart/rollback, fixed listener exit, and visible stale-listener diagnostics.
