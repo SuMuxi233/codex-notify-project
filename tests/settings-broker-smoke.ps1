@@ -33,17 +33,22 @@ try {
     Copy-Item (Join-Path $projectRoot 'runtime\settings.template.json') (Join-Path $testRoot 'settings.template.json')
     $initialSettings = Get-Content -LiteralPath (Join-Path $testRoot 'settings.template.json') -Raw | ConvertFrom-Json
     $initialSettings | Add-Member -MemberType NoteProperty -Name brokerSmokeUnknown -Value 'preserve-me'
+    $initialSettings.speechInterruptHotkey = 'Ctrl+Alt+F24'
     $initialSettings | ConvertTo-Json -Depth 30 | Set-Content -LiteralPath (Join-Path $testRoot 'settings.json') -Encoding utf8
 
     $loaded = Invoke-Broker -BrokerPath $broker -Operation Load
     if (-not $loaded.ok -or $loaded.data.Stamp -eq 'missing') { throw 'Broker Load did not return an active stamp.' }
     $oldStamp = [string]$loaded.data.Stamp
     $draft = $loaded.data.Draft
+    if ([bool]$draft.subagentChannels.sound -or [bool]$draft.subagentChannels.statusSpeech -or [bool]$draft.subagentChannels.responseSpeech) {
+        throw 'Subagent channel defaults must all be disabled.'
+    }
+    $draft.subagentChannels.statusSpeech = $true
     $draft.speechChunkCharacters = 777
     $saved = Invoke-Broker -BrokerPath $broker -Operation Save -InputObject @{ draft = $draft; expectedStamp = $oldStamp; force = $false }
     if (-not $saved.ok -or [string]::IsNullOrWhiteSpace([string]$saved.data.Stamp)) { throw 'Broker Save did not return a new stamp.' }
     $written = Get-Content -LiteralPath (Join-Path $testRoot 'settings.json') -Raw | ConvertFrom-Json
-    if ($written.speechChunkCharacters -ne 777 -or $written.brokerSmokeUnknown -ne 'preserve-me') { throw 'Broker Save did not preserve the expected fields.' }
+    if ($written.speechChunkCharacters -ne 777 -or $written.brokerSmokeUnknown -ne 'preserve-me' -or -not [bool]$written.subagentChannels.statusSpeech -or [bool]$written.subagentChannels.responseSpeech) { throw 'Broker Save did not preserve the expected fields.' }
 
     $conflict = Invoke-Broker -BrokerPath $broker -Operation Save -InputObject @{ draft = $draft; expectedStamp = $oldStamp; force = $false }
     if ($conflict.ok -or $conflict.code -ne 'conflict') { throw 'Broker conflict detection did not trigger.' }

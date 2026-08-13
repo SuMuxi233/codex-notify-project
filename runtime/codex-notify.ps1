@@ -28,6 +28,11 @@ $settings = [ordered]@{
     speechEvents = @('needs-input', 'failed', 'cancelled', 'partial', 'completed')
     speechReadResponse = $true
     speechResponseEvents = @('needs-input', 'failed', 'cancelled', 'partial', 'completed')
+    subagentChannels = @{
+        sound = $false
+        statusSpeech = $false
+        responseSpeech = $false
+    }
     speechMaxCharacters = 0
     speechChunkCharacters = 600
     speechTtsTimeoutSeconds = 30
@@ -99,6 +104,123 @@ function Test-MapEnabled {
         return $true
     }
     return $value
+}
+
+function ConvertTo-CodexThreadSource {
+    param([object]$Value)
+
+    if ($null -eq $Value) {
+        return ''
+    }
+    if ($Value -is [bool]) {
+        if ([bool]$Value) {
+            return 'subagent'
+        }
+        return 'user'
+    }
+
+    $source = ([string]$Value).Trim()
+    if ($source -match '(?i)^subagent(?:[-_]|$)') {
+        return 'subagent'
+    }
+    if ($source -match '(?i)^(?:user|main|root|interactive)(?:[-_]|$)') {
+        return 'user'
+    }
+    return ''
+}
+
+function Get-CodexHomePath {
+    $configuredHome = [Environment]::GetEnvironmentVariable('CODEX_HOME')
+    if (-not [string]::IsNullOrWhiteSpace($configuredHome)) {
+        return $configuredHome
+    }
+
+    $userProfile = [Environment]::GetEnvironmentVariable('USERPROFILE')
+    if ([string]::IsNullOrWhiteSpace($userProfile)) {
+        $userProfile = [Environment]::GetFolderPath('UserProfile')
+    }
+    return Join-Path $userProfile '.codex'
+}
+
+function Get-CodexSessionThreadSource {
+    param([string]$ThreadId)
+
+    if ([string]::IsNullOrWhiteSpace($ThreadId) -or $ThreadId -notmatch '^[A-Za-z0-9_-]{8,200}$') {
+        return ''
+    }
+
+    $sessionsRoot = Join-Path (Get-CodexHomePath) 'sessions'
+    if (-not (Test-Path -LiteralPath $sessionsRoot -PathType Container)) {
+        return ''
+    }
+
+    try {
+        $sessionFiles = Get-ChildItem -LiteralPath $sessionsRoot -Recurse -File -Filter ('*-' + $ThreadId + '.jsonl') -ErrorAction SilentlyContinue
+        foreach ($sessionFile in $sessionFiles) {
+            $metadataLine = Get-Content -LiteralPath $sessionFile.FullName -TotalCount 1 -ErrorAction SilentlyContinue
+            if ([string]::IsNullOrWhiteSpace($metadataLine)) {
+                continue
+            }
+            try {
+                $metadata = $metadataLine | ConvertFrom-Json
+                if ([string]$metadata.type -ne 'session_meta' -or $null -eq $metadata.payload) {
+                    continue
+                }
+                $metadataId = [string]$metadata.payload.id
+                if (-not [string]::IsNullOrWhiteSpace($metadataId) -and $metadataId -ne $ThreadId) {
+                    continue
+                }
+                return [string]$metadata.payload.thread_source
+            } catch {
+                continue
+            }
+        }
+    } catch {
+        # Session metadata is only a best-effort compatibility lookup.
+    }
+    return ''
+}
+
+function Get-CodexPayloadThreadSource {
+    param([object]$Payload)
+
+    foreach ($fieldName in @(
+            'is_subagent', 'is-subagent', 'isSubagent',
+            'thread_source', 'thread-source', 'threadSource',
+            'session_source', 'session-source', 'sessionSource',
+            'agent_type', 'agent-type', 'agentType'
+        )) {
+        $property = $Payload.PSObject.Properties[$fieldName]
+        if ($property) {
+            $source = ConvertTo-CodexThreadSource -Value $property.Value
+            if (-not [string]::IsNullOrWhiteSpace($source)) {
+                return $source
+            }
+        }
+    }
+
+    foreach ($fieldName in @('source', 'subagent')) {
+        $property = $Payload.PSObject.Properties[$fieldName]
+        if ($property) {
+            $source = ConvertTo-CodexThreadSource -Value $property.Value
+            if (-not [string]::IsNullOrWhiteSpace($source)) {
+                return $source
+            }
+        }
+    }
+
+    foreach ($fieldName in @('thread-id', 'thread_id', 'threadId')) {
+        $property = $Payload.PSObject.Properties[$fieldName]
+        if (-not $property) {
+            continue
+        }
+        $threadSource = Get-CodexSessionThreadSource -ThreadId ([string]$property.Value)
+        $source = ConvertTo-CodexThreadSource -Value $threadSource
+        if (-not [string]::IsNullOrWhiteSpace($source)) {
+            return $source
+        }
+    }
+    return 'unknown'
 }
 
 function Test-CodexForeground {
@@ -399,6 +521,8 @@ if ($eventType -and $eventType -notin @('agent-turn-complete', 'turn-ended')) {
     exit 0
 }
 
+$threadSource = Get-CodexPayloadThreadSource -Payload $payload
+
 $assistantText = [string]$payload.'last-assistant-message'
 $taskName = [string]$payload.cwd
 if ([string]::IsNullOrWhiteSpace($taskName)) {
@@ -442,7 +566,22 @@ $audioAllowed = switch ($soundMode) {
     default { -not (Test-CodexForeground) }
 }
 
-if ([bool]$settings.sound -and $audioAllowed -and (Test-ListEnabled -List $settings.soundEvents -Value $category)) {
+$soundChannelEnabled = [bool]$settings.sound -and (Test-ListEnabled -List $settings.soundEvents -Value $category)
+$statusSpeechEnabled = Test-ListEnabled -List $settings.speechEvents -Value $category
+$responseSpeechEnabled = [bool]$settings.speechReadResponse -and (Test-ListEnabled -List $settings.speechResponseEvents -Value $category)
+
+if ($threadSource -eq 'subagent') {
+    $soundChannelEnabled = $soundChannelEnabled -and [bool](Get-MapBool -Map $settings.subagentChannels -Key 'sound')
+    $statusSpeechEnabled = $statusSpeechEnabled -and [bool](Get-MapBool -Map $settings.subagentChannels -Key 'statusSpeech')
+    $responseSpeechEnabled = $responseSpeechEnabled -and [bool](Get-MapBool -Map $settings.subagentChannels -Key 'responseSpeech')
+} elseif ($threadSource -eq 'unknown') {
+    # Strict mode: without confirmed user/subagent metadata, never create local audio.
+    $soundChannelEnabled = $false
+    $statusSpeechEnabled = $false
+    $responseSpeechEnabled = $false
+}
+
+if ($soundChannelEnabled -and $audioAllowed) {
     try {
         switch ($category) {
             'needs-input' { [System.Media.SystemSounds]::Exclamation.Play() }
@@ -456,8 +595,6 @@ if ([bool]$settings.sound -and $audioAllowed -and (Test-ListEnabled -List $setti
     }
 }
 
-$statusSpeechEnabled = Test-ListEnabled -List $settings.speechEvents -Value $category
-$responseSpeechEnabled = [bool]$settings.speechReadResponse -and (Test-ListEnabled -List $settings.speechResponseEvents -Value $category)
 if (-not [bool]$settings.speech -or -not $audioAllowed -or (-not $statusSpeechEnabled -and -not $responseSpeechEnabled)) {
     exit 0
 }
@@ -471,7 +608,8 @@ $labels = @{
 }
 $speechParts = @()
 if ($statusSpeechEnabled) {
-    $speechParts += 'Codex，{0}，{1}' -f $taskName, $labels[$category]
+    $statusSpeaker = if ($threadSource -eq 'subagent') { '子 agent' } else { 'Codex' }
+    $speechParts += '{0}，{1}，{2}' -f $statusSpeaker, $taskName, $labels[$category]
 }
 if ($responseSpeechEnabled) {
     $responseText = ConvertTo-SpeechText -Text $assistantText -MaxCharacters ([int]$settings.speechMaxCharacters)

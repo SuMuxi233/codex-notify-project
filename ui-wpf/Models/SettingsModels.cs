@@ -19,6 +19,7 @@ public sealed class SettingsDraft
     [JsonPropertyName("speechEvents")] public List<string> SpeechEvents { get; set; } = EventNames.All.ToList();
     [JsonPropertyName("speechReadResponse")] public bool SpeechReadResponse { get; set; } = true;
     [JsonPropertyName("speechResponseEvents")] public List<string> SpeechResponseEvents { get; set; } = EventNames.All.ToList();
+    [JsonPropertyName("subagentChannels")] public SubagentChannelsSettings SubagentChannels { get; set; } = new();
     [JsonPropertyName("speechMaxCharacters")] public int SpeechMaxCharacters { get; set; }
     [JsonPropertyName("speechChunkCharacters")] public int SpeechChunkCharacters { get; set; } = 600;
     [JsonPropertyName("speechTtsTimeoutSeconds")] public int SpeechTtsTimeoutSeconds { get; set; } = 30;
@@ -37,6 +38,13 @@ public sealed class SettingsDraft
     [JsonPropertyName("speechVolume")] public int SpeechVolume { get; set; } = 100;
     [JsonPropertyName("eventSwitches")] public Dictionary<string, bool> EventSwitches { get; set; } = EventNames.All.ToDictionary(name => name, _ => true);
     [JsonPropertyName("needsInputKinds")] public Dictionary<string, bool> NeedsInputKinds { get; set; } = NeedsInputNames.All.ToDictionary(name => name, _ => true);
+}
+
+public sealed class SubagentChannelsSettings
+{
+    [JsonPropertyName("sound")] public bool Sound { get; set; }
+    [JsonPropertyName("statusSpeech")] public bool StatusSpeech { get; set; }
+    [JsonPropertyName("responseSpeech")] public bool ResponseSpeech { get; set; }
 }
 
 public static class EventNames

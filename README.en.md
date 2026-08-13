@@ -13,6 +13,8 @@ This is the Windows project for Codex notifications, online neural speech, and i
 - Splits a cleaned response by paragraphs and sentences. The default maximum is 600 characters per speech chunk and can be changed in settings.
 - Prefetches the next Edge TTS chunk while the current chunk plays.
 - Controls notification sound, status speech, and response speech independently for five event categories.
+- Provides independent Basic-page sound, status-speech, and response-speech switches for confirmed subagents; native system notifications remain unchanged.
+- Keeps all local audio silent when the session source cannot be confirmed, while confirmed user threads retain normal speech settings.
 - Replaces an older pending speech task when a newer task arrives.
 - Uses a 30-second default Edge TTS timeout and one retry; both values are configurable.
 - Removes Markdown emphasis, links, list markers, and fenced code before speech.

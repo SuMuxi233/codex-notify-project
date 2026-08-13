@@ -45,6 +45,18 @@ function Ensure-Settings {
     Ensure-Default -Name 'soundEvents' -Value @($categories)
     Ensure-Default -Name 'speechEvents' -Value @($categories)
     Ensure-Default -Name 'speechResponseEvents' -Value @($categories)
+    if (-not $settings.PSObject.Properties['subagentChannels'] -or $null -eq $settings.subagentChannels) {
+        $settings | Add-Member -MemberType NoteProperty -Name 'subagentChannels' -Value ([pscustomobject]@{
+            sound = $false
+            statusSpeech = $false
+            responseSpeech = $false
+        })
+    }
+    foreach ($channelName in @('sound', 'statusSpeech', 'responseSpeech')) {
+        if (-not $settings.subagentChannels.PSObject.Properties[$channelName]) {
+            $settings.subagentChannels | Add-Member -MemberType NoteProperty -Name $channelName -Value $false
+        }
+    }
 }
 
 function Save-Settings {
@@ -110,6 +122,52 @@ function Set-EventEnabled {
     $settings.$PropertyName = @($values)
 }
 
+function Get-SubagentChannelEnabled {
+    param([string]$ChannelName)
+
+    $property = $settings.subagentChannels.PSObject.Properties[$ChannelName]
+    return $null -ne $property -and [bool]$property.Value
+}
+
+function Set-SubagentChannelEnabled {
+    param(
+        [string]$ChannelName,
+        [bool]$Enabled
+    )
+
+    if ($settings.subagentChannels.PSObject.Properties[$ChannelName]) {
+        $settings.subagentChannels.$ChannelName = $Enabled
+    } else {
+        $settings.subagentChannels | Add-Member -MemberType NoteProperty -Name $ChannelName -Value $Enabled
+    }
+}
+
+function Show-SubagentChannels {
+    while ($true) {
+        try { Clear-Host } catch { }
+        Write-Host '子 agent 通道（仅确认来源为子 agent 时生效）' -ForegroundColor Cyan
+        Write-Host '无法确认来源时，声音、状态播报和回复朗读都会静默。'
+        Write-Host ''
+        $sound = if (Get-SubagentChannelEnabled -ChannelName 'sound') { '开' } else { '关' }
+        $status = if (Get-SubagentChannelEnabled -ChannelName 'statusSpeech') { '开' } else { '关' }
+        $response = if (Get-SubagentChannelEnabled -ChannelName 'responseSpeech') { '开' } else { '关' }
+        Write-Host "1. 声音：$sound"
+        Write-Host "2. 状态播报：$status"
+        Write-Host "3. 回复朗读：$response"
+        Write-Host '0. 返回'
+        $choice = Read-Host '请选择'
+        if ($choice -eq '0') { return }
+        $channelName = switch ($choice) {
+            '1' { 'sound' }
+            '2' { 'statusSpeech' }
+            '3' { 'responseSpeech' }
+            default { '' }
+        }
+        if ([string]::IsNullOrWhiteSpace($channelName)) { continue }
+        Set-SubagentChannelEnabled -ChannelName $channelName -Enabled (-not (Get-SubagentChannelEnabled -ChannelName $channelName))
+    }
+}
+
 function Show-EventSwitches {
     while ($true) {
         try { Clear-Host } catch { }
@@ -123,10 +181,18 @@ function Show-EventSwitches {
             $response = if (Get-EventEnabled -PropertyName 'speechResponseEvents' -Category $category) { '开' } else { '关' }
             Write-Host ("{0}. {1,-12} S:{2} T:{3} R:{4}" -f ($i + 1), $category, $sound, $status, $response)
         }
+        $subagentSound = if (Get-SubagentChannelEnabled -ChannelName 'sound') { '开' } else { '关' }
+        $subagentStatus = if (Get-SubagentChannelEnabled -ChannelName 'statusSpeech') { '开' } else { '关' }
+        $subagentResponse = if (Get-SubagentChannelEnabled -ChannelName 'responseSpeech') { '开' } else { '关' }
+        Write-Host ("6. 子 agent      S:{0} T:{1} R:{2}" -f $subagentSound, $subagentStatus, $subagentResponse)
         Write-Host '0. 返回'
         $eventChoice = Read-Host '请选择事件'
         if ($eventChoice -eq '0') {
             return
+        }
+        if ($eventChoice -eq '6') {
+            Show-SubagentChannels
+            continue
         }
         $eventNumber = 0
         if (-not [int]::TryParse($eventChoice, [ref]$eventNumber) -or $eventNumber -lt 1 -or $eventNumber -gt $categories.Count) {

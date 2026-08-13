@@ -122,6 +122,7 @@ Before handing off a change:
 1. Parse every PowerShell script.
 2. Parse settings.template.json and the active settings.json.
 3. Run the GUI settings model validation and smoke test.
+   - `pwsh -File .\tests\notify-subagent-filter-smoke.ps1`
    - `pwsh -File .\tests\gui-settings-migration.ps1`
    - `pwsh -File .\tests\settings-broker-smoke.ps1`
    - `pwsh -File .\tests\wpf-settings-smoke.ps1`
@@ -140,6 +141,8 @@ Before handing off a change:
 7. Test an interrupt and verify the audio-player process, speech.pid, speech-worker.pid, speech-job.json, and speech-state.json are absent or cleared.
 8. Run `tests\speech-worker-gap.ps1` and verify the maximum inter-chunk gap stays below its default threshold.
 9. Run `tests\speech-state-lifecycle.ps1` and verify the JSON notify adapter returns quickly before interruption cleanup.
+
+The notification adapter classifies confirmed Codex subagent completions using an explicit payload marker or the current legacy payload's `thread-id` and local session metadata. Native helper forwarding remains unchanged. The WPF Basic event matrix adds a `子 agent` row for local sound, status speech, and response speech; these three `subagentChannels` values default to false and can be enabled independently. If the source cannot be confirmed, all local audio channels remain silent.
 
 ## Privacy
 

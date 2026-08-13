@@ -28,4 +28,11 @@ Assert-Binding 'RetryCountTextBox' 'Text="\{Binding RetryCount, Mode=TwoWay, Upd
 Assert-Binding 'RetryDelayTextBox' 'Text="\{Binding RetryDelay, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged\}"'
 Assert-Binding 'WorkerIdleTextBox' 'Text="\{Binding WorkerIdle, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged\}"'
 
+foreach ($channel in @('Sound', 'Status', 'Response')) {
+    $pattern = 'SubagentRow\.' + [regex]::Escape($channel) + ', Mode=TwoWay'
+    if ($xaml -notmatch $pattern) {
+        throw "Subagent event row must bind its $channel channel to the settings draft."
+    }
+}
+
 Write-Output 'WPF settings binding regression passed; editable controls feed the draft used by SaveDraftAsync.'

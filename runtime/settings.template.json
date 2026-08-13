@@ -30,6 +30,11 @@
     "partial",
     "completed"
   ],
+  "subagentChannels": {
+    "sound": false,
+    "statusSpeech": false,
+    "responseSpeech": false
+  },
   "speechMaxCharacters": 0,
   "speechChunkCharacters": 600,
   "speechTtsTimeoutSeconds": 30,

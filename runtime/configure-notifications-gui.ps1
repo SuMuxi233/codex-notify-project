@@ -337,6 +337,11 @@ function New-DefaultSettings {
         speechEvents = @($script:events)
         speechReadResponse = $true
         speechResponseEvents = @($script:events)
+        subagentChannels = [ordered]@{
+            sound = $false
+            statusSpeech = $false
+            responseSpeech = $false
+        }
         speechMaxCharacters = 0
         speechChunkCharacters = 600
         speechTtsTimeoutSeconds = 30
@@ -402,6 +407,8 @@ function Get-SettingsDraft {
                 Merge-Map -Target $draft.eventSwitches -Source $property.Value
             } elseif ($property.Name -eq 'needsInputKinds') {
                 Merge-Map -Target $draft.needsInputKinds -Source $property.Value
+            } elseif ($property.Name -eq 'subagentChannels') {
+                Merge-Map -Target $draft.subagentChannels -Source $property.Value
             } else {
                 Set-PropertyValue -Object $draft -Name $property.Name -Value $property.Value
             }
@@ -1350,11 +1357,14 @@ $script:loadedStamp = Get-SettingsStamp
 $script:currentLanguage = Get-UiLanguage -Preference ([string]$script:guiDraft.uiLanguage)
 
 if ($SelfTest) {
-    $requiredProperties = @('settingsSchemaVersion', 'uiLanguage', 'speechInterruptHotkey', 'speechChunkCharacters', 'speechTtsTimeoutSeconds', 'eventSwitches', 'needsInputKinds')
+    $requiredProperties = @('settingsSchemaVersion', 'uiLanguage', 'speechInterruptHotkey', 'speechChunkCharacters', 'speechTtsTimeoutSeconds', 'eventSwitches', 'needsInputKinds', 'subagentChannels')
     foreach ($propertyName in $requiredProperties) {
         if (-not $script:guiDraft.PSObject.Properties[$propertyName]) {
             throw "Settings migration did not add $propertyName."
         }
+    }
+    if ([bool]$script:guiDraft.subagentChannels.sound -or [bool]$script:guiDraft.subagentChannels.statusSpeech -or [bool]$script:guiDraft.subagentChannels.responseSpeech) {
+        throw 'Settings migration must default all subagent channels to disabled.'
     }
     $unknownPreserved = [bool]$script:guiDraft.PSObject.Properties['guiMigrationTestValue']
     Write-Output ('GUI settings self-test passed; schema={0}; unknownPreserved={1}; chunk={2}' -f $script:guiDraft.settingsSchemaVersion, $unknownPreserved, $script:guiDraft.speechChunkCharacters)

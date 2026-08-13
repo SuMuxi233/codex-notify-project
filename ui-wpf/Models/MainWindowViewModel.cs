@@ -7,6 +7,7 @@ namespace CodexNotify.Settings.Models;
 public sealed class MainWindowViewModel : INotifyPropertyChanged
 {
     public ObservableCollection<EventRowViewModel> EventRows { get; } = new(EventNames.All.Select(name => new EventRowViewModel(name)));
+    public EventRowViewModel SubagentRow { get; } = new("subagent");
     public ObservableCollection<NeedsInputRowViewModel> NeedsRows { get; } = new(NeedsInputNames.All.Select(name => new NeedsInputRowViewModel(name)));
     public ObservableCollection<PathRowViewModel> PathRows { get; } = new([
         new PathRowViewModel("edgeTtsPython", "Python"),
@@ -83,6 +84,10 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
             row.Status = draft.SpeechEvents.Contains(row.Name, StringComparer.OrdinalIgnoreCase);
             row.Response = draft.SpeechResponseEvents.Contains(row.Name, StringComparer.OrdinalIgnoreCase);
         }
+        var subagentChannels = draft.SubagentChannels ?? new SubagentChannelsSettings();
+        SubagentRow.Sound = subagentChannels.Sound;
+        SubagentRow.Status = subagentChannels.StatusSpeech;
+        SubagentRow.Response = subagentChannels.ResponseSpeech;
         foreach (var row in NeedsRows)
         {
             row.Enabled = draft.NeedsInputKinds.TryGetValue(row.Name, out var enabled) && enabled;
@@ -128,6 +133,12 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
         draft.SoundEvents = EventRows.Where(row => row.Sound).Select(row => row.Name).ToList();
         draft.SpeechEvents = EventRows.Where(row => row.Status).Select(row => row.Name).ToList();
         draft.SpeechResponseEvents = EventRows.Where(row => row.Response).Select(row => row.Name).ToList();
+        draft.SubagentChannels = new SubagentChannelsSettings
+        {
+            Sound = SubagentRow.Sound,
+            StatusSpeech = SubagentRow.Status,
+            ResponseSpeech = SubagentRow.Response
+        };
         draft.NeedsInputKinds = NeedsRows.ToDictionary(row => row.Name, row => row.Enabled, StringComparer.OrdinalIgnoreCase);
         foreach (var row in PathRows)
         {

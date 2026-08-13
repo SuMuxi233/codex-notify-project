@@ -201,6 +201,16 @@
                                                 </DataTemplate>
                                             </ItemsControl.ItemTemplate>
                                         </ItemsControl>
+                                        <Border BorderBrush="{StaticResource AccentBrush}" BorderThickness="0,1,0,0" Padding="0,4,0,2" Margin="0,2,0,0">
+                                            <Grid Height="40">
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="62" /><ColumnDefinition Width="62" /><ColumnDefinition Width="62" /></Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" Text="{Binding SubagentRow.DisplayName}" VerticalAlignment="Center" FontSize="13" />
+                                                <ToggleButton Grid.Column="1" IsChecked="{Binding SubagentRow.Sound, Mode=TwoWay}" Style="{StaticResource MatrixToggleStyle}" ToolTip="Sound" />
+                                                <ToggleButton Grid.Column="2" IsChecked="{Binding SubagentRow.Status, Mode=TwoWay}" Style="{StaticResource MatrixToggleStyle}" ToolTip="Status" />
+                                                <ToggleButton Grid.Column="3" IsChecked="{Binding SubagentRow.Response, Mode=TwoWay}" Style="{StaticResource MatrixToggleStyle}" ToolTip="Response" />
+                                            </Grid>
+                                        </Border>
+                                        <TextBlock Tag="loc:SubagentChannelHint" Text="默认关闭；仅在确认会话来源为子 agent 时生效。无法确认来源时保持静默。" Foreground="{StaticResource MutedBrush}" FontSize="11" LineHeight="17" TextWrapping="Wrap" Margin="0,7,0,0" />
                                     </StackPanel>
                                 </Border>
                             </Grid>

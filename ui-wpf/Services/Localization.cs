@@ -15,7 +15,7 @@ public static class Localization
         ["InterruptHotkey"] = "朗读打断快捷键", ["InterruptHotkeyHint"] = "点击输入框后按下新的组合键。必须包含 Ctrl、Alt 或 Win。", ["HotkeyClear"] = "清除", ["HotkeyReset"] = "恢复默认", ["HotkeyNotSet"] = "未设置（已禁用）", ["HotkeyPress"] = "请按下新的组合键…", ["HotkeyInvalid"] = "组合键必须包含 Ctrl、Alt 或 Win，并使用受支持的主键。", ["HotkeyReserved"] = "该组合是固定的监听器退出快捷键，请选择其他组合。", ["HotkeyConflict"] = "该组合已被其他程序占用，原有设置未更改。", ["HotkeyApplyFailed"] = "新快捷键无法启用；设置和原监听器已恢复。", ["HotkeyListenerStale"] = "快捷键监听器已经退出；当前没有全局打断快捷键。", ["HotkeyListenerFailed"] = "快捷键监听器启动失败，请检查快捷键设置。",
         ["AudioTiming"] = "音频触发时机", ["Voice"] = "在线神经语音", ["ResponseLength"] = "完整回复", ["ChunkLength"] = "片段长度",
         ["SpeechChunks"] = "朗读片段", ["Characters"] = "字符", ["EventMatrix"] = "通知事件", ["EventMatrixSummary"] = "独立控制声音、状态播报与回复朗读。",
-        ["Event"] = "通知事件", ["Sound"] = "声音", ["Status"] = "状态", ["Response"] = "回复",
+        ["Event"] = "通知事件", ["Sound"] = "声音", ["Status"] = "状态", ["Response"] = "回复", ["Subagent"] = "子 agent", ["SubagentChannelHint"] = "默认关闭；仅在确认会话来源为子 agent 时生效。无法确认来源时保持静默。",
         ["NeedsInput"] = "需要回复", ["Failed"] = "失败", ["Cancelled"] = "取消", ["Partial"] = "部分完成", ["Completed"] = "完成",
         ["Paths"] = "路径与依赖", ["PathsSummary"] = "路径默认自动发现。手动选择后，可以浏览本机文件。", ["Python"] = "Python", ["Ffplay"] = "音频播放器（ffplay 或系统回退）", ["NativeHelper"] = "Codex native helper", ["Auto"] = "自动", ["Browse"] = "浏览", ["ResetAuto"] = "恢复自动", ["Healthy"] = "可用", ["NotFound"] = "未找到",
         ["Engine"] = "朗读引擎", ["EdgeEngine"] = "Edge 在线朗读", ["SystemEngine"] = "Windows 本地朗读", ["EdgeRate"] = "在线语速", ["EdgeVolume"] = "在线音量", ["EdgePitch"] = "在线音调", ["SystemRate"] = "本地语速", ["SystemVolume"] = "本地音量", ["Timeout"] = "单片段超时（秒）", ["RetryCount"] = "失败重试次数", ["RetryDelay"] = "重试间隔（毫秒）", ["WorkerIdle"] = "worker 空闲退出（秒）", ["ForwardHelper"] = "转发到 Codex native helper",
@@ -35,7 +35,7 @@ public static class Localization
         ["InterruptHotkey"] = "Reading interrupt hotkey", ["InterruptHotkeyHint"] = "Click the field, then press a new shortcut. Ctrl, Alt, or Win is required.", ["HotkeyClear"] = "Clear", ["HotkeyReset"] = "Reset default", ["HotkeyNotSet"] = "Not set (disabled)", ["HotkeyPress"] = "Press a new shortcut…", ["HotkeyInvalid"] = "Include Ctrl, Alt, or Win and use a supported main key.", ["HotkeyReserved"] = "That shortcut is reserved for exiting the listener. Choose another shortcut.", ["HotkeyConflict"] = "Another application owns that shortcut. The previous setting was kept.", ["HotkeyApplyFailed"] = "The new shortcut could not start; settings and the previous listener were restored.", ["HotkeyListenerStale"] = "The hotkey listener exited; no global reading interrupt is active.", ["HotkeyListenerFailed"] = "The hotkey listener failed to start. Check the shortcut setting.",
         ["AudioTiming"] = "Audio trigger timing", ["Voice"] = "Online neural voice", ["ResponseLength"] = "Complete response", ["ChunkLength"] = "Chunk length",
         ["SpeechChunks"] = "Speech chunks", ["Characters"] = "characters", ["EventMatrix"] = "Notification events", ["EventMatrixSummary"] = "Control sound, status speech, and response reading independently.",
-        ["Event"] = "Notification event", ["Sound"] = "Sound", ["Status"] = "Status", ["Response"] = "Response",
+        ["Event"] = "Notification event", ["Sound"] = "Sound", ["Status"] = "Status", ["Response"] = "Response", ["Subagent"] = "Subagent", ["SubagentChannelHint"] = "Off by default; applies only when the session is confirmed as a subagent. Unknown sources stay silent.",
         ["NeedsInput"] = "Needs reply", ["Failed"] = "Failed", ["Cancelled"] = "Cancelled", ["Partial"] = "Partial", ["Completed"] = "Completed",
         ["Paths"] = "Paths and dependencies", ["PathsSummary"] = "Paths are discovered automatically. Browse for a file when using Manual.", ["Python"] = "Python", ["Ffplay"] = "Audio player (ffplay or system fallback)", ["NativeHelper"] = "Codex native helper", ["Auto"] = "Auto", ["Browse"] = "Browse", ["ResetAuto"] = "Reset auto", ["Healthy"] = "Ready", ["NotFound"] = "Not found",
         ["Engine"] = "Speech engine", ["EdgeEngine"] = "Edge online speech", ["SystemEngine"] = "Windows local speech", ["EdgeRate"] = "Online rate", ["EdgeVolume"] = "Online volume", ["EdgePitch"] = "Online pitch", ["SystemRate"] = "Local rate", ["SystemVolume"] = "Local volume", ["Timeout"] = "Chunk timeout (seconds)", ["RetryCount"] = "Retry count", ["RetryDelay"] = "Retry delay (milliseconds)", ["WorkerIdle"] = "Worker idle exit (seconds)", ["ForwardHelper"] = "Forward to Codex native helper",
@@ -69,7 +69,7 @@ public static class Localization
 
     public static string Event(string name, string language) => Get(name switch
     {
-        "needs-input" => "NeedsInput", "failed" => "Failed", "cancelled" => "Cancelled", "partial" => "Partial", _ => "Completed"
+        "needs-input" => "NeedsInput", "failed" => "Failed", "cancelled" => "Cancelled", "partial" => "Partial", "subagent" => "Subagent", _ => "Completed"
     }, language);
 
     public static string Kind(string name, string language) => Get(name switch
